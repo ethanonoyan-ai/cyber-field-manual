@@ -157,3 +157,6 @@ textarea{width:100%;min-height:220px;font:14px/1.5 "JetBrains Mono",monospace;pa
 pre.hex,pre.detail{color:var(--ink)}
 .sec{scroll-margin-top:112px}
 textarea.short{min-height:0;height:auto}
+.q label{overflow-wrap:anywhere}
+.mlab{display:inline-block;min-width:9.5em}
+@media(max-width:560px){.mlab{display:block}}
