@@ -44,8 +44,8 @@ function zip(seed,size){const r=rng(seed),b=new Uint8Array(size);for(let i=0;i<s
   [...A('PK\x03\x04\x14\x00\x06\x00\x08\x00'),...Array(16).fill(0),0x13,0,0,0,...A('[Content_Types].xml')].forEach((x,i)=>b[i]=x);return b}
 const PACKIMP=['KERNEL32.DLL','LoadLibraryA','GetProcAddress','VirtualProtect','ExitProcess'];
 const CORPUS=[
- {n:'Q3_invoice.pdf.exe',fam:'NightOwl',what:'NightOwl loader, sent as an email attachment',b:()=>pe(11,49152,{parts:['Mozilla/4.0 (compatible; NightOwl/2.3)','http://cdn-sync.example/gate.php','Global\\nowl_5512',RUN,'OneDriveSync','C:\\Users\\Public\\owlsvc.exe','InternetOpenUrlA','HttpSendRequestA','CreateMutexA','RegSetValueExA','CopyFileA',DEC(0x46)]})},
- {n:'nightowl_a.exe',fam:'NightOwl',what:'Older NightOwl build',b:()=>pe(12,45056,{parts:['Mozilla/4.0 (compatible; NightOwl/2.1)','http://update-check.example/gate.php','Global\\nowl_7731',RUN,'InternetOpenUrlA','CreateMutexA','RegSetValueExA',DEC(0x46)]})},
+ {n:'Q3_invoice.pdf.exe',fam:'NightOwl',what:'NightOwl loader, sent as an email attachment',b:()=>pe(11,49152,{parts:['Mozilla/4.0 (compatible; NightOwl/2.3)','http://cdn-sync.example/gate.php','Global\\nowl_5512',RUN,'OneDriveSync','C:\\Users\\Public\\owlsvc.exe','InternetOpenUrlA','HttpSendRequestA','CreateMutexA','RegSetValueExA','CopyFileA',DEC(0x41)]})},
+ {n:'nightowl_a.exe',fam:'NightOwl',what:'Older NightOwl build',b:()=>pe(12,45056,{parts:['Mozilla/4.0 (compatible; NightOwl/2.1)','http://update-check.example/gate.php','Global\\nowl_7731',RUN,'InternetOpenUrlA','CreateMutexA','RegSetValueExA',DEC(0x41)]})},
  {n:'nightowl_b.exe',fam:'NightOwl',what:'NightOwl build that contacts an IP address',b:()=>pe(13,47104,{parts:['Mozilla/4.0 (compatible; NightOwl/2.2)','http://203.0.113.45/gate.php','Global\\nowl_9020',RUN,'InternetOpenUrlA','CreateMutexA',DEC(0x47)]})},
  {n:'svc_cache.dll',fam:'NightOwl',what:'NightOwl, packed with UPX',b:()=>pe(14,40960,{packed:true,secs:['UPX0','UPX1','.rsrc'],parts:PACKIMP})},
  {n:'lockpick.exe',fam:'Lockpick',what:'Lockpick ransomware',b:()=>pe(15,61440,{parts:['vssadmin delete shadows /all /quiet','CryptGenKey','CryptEncrypt','FindFirstFileW','FindNextFileW','MoveFileExW',{w:'.lockpk'},{w:'README_RESTORE.txt'}]})},
@@ -255,7 +255,7 @@ owlhex:`rule NightOwl_Decoder
 {
     meta:
         family = "NightOwl"
-        description = "XOR 0x5C decoding loop; last byte varies by build"
+        description = "XOR 0x5C decoding loop; the next instruction differs between builds"
     strings:
         $dec = { 8A 04 0E 34 5C 88 04 0E ?? }
     condition:
@@ -295,7 +295,7 @@ const yaraTest=box=>{const f=[],eq=(a,b)=>a&&a.tp===b[0]&&a.fp===b[1]&&a.fn===b[
   const exp={broad:[4,3,2],upx:[1,1,5],api:[1,1,1],owl:[3,0,1],owlhex:[3,0,1],lock:[1,0,1]};
   Object.entries(exp).forEach(([k,v])=>{const r=box._run(YR[k]);if(!eq(r,v))f.push(`yara: ${k} expected TP/FP/FN ${v}, got ${r?[r.tp,r.fp,r.fn]:'error: '+$('.ys',box).textContent}`)});
   let r=box._run(YR.lock.replace(/ wide ascii/g,''));if(!eq(r,[0,0,2]))f.push('yara: without "wide" Lockpick should be missed');
-  r=box._run(YR.owlhex.replace('?? }','46 }'));if(!eq(r,[2,0,2]))f.push('yara: exact last byte should miss nightowl_b');
+  r=box._run(YR.owlhex.replace('?? }','41 }'));if(!eq(r,[2,0,2]))f.push('yara: exact last byte should miss nightowl_b');
   r=box._run('rule t { meta: family = "NightOwl" strings: $a = "nowl_" condition: #a == 1 and $a in (0..65536) }');if(!eq(r,[3,0,1]))f.push('yara: #count / in failed '+JSON.stringify(r));
   r=box._run('rule t { strings: $a = "PE" condition: $a at 128 }');if(!r||r.tp+r.fp!==8)f.push('yara: "at" should find the PE header in all 8 executables');
   r=box._run('rule t { strings: $a = /owl(svc|_[0-9]{4})/ condition: $a }');if(!eq(r,[3,0,3]))f.push('yara: regex failed '+JSON.stringify(r));
@@ -430,7 +430,7 @@ testCmds:['ls','ls report','cat rules/nightowl.yar','strings '+S,'cat secrets.tx
 {t:'html',h:`<p><a href="${YDOC}">YARA</a> rules describe files with strings and a condition, and scanners use them on email gateways, file shares, endpoints and memory. A good rule catches every member of a family and nothing else. The NightOwl rules below are the starting point; try each preset and watch the true and false positives change.</p>
 <p class="mini">In June 2025 VirusTotal declared <a href="${YX}">YARA-X 1.0 stable</a>, a rewrite in Rust, and put the original YARA into maintenance mode: critical fixes only. Rules are largely compatible; the <a href="${YXD}">differences page</a> lists what changed.</p>`},
 {t:'custom',render:yaraLab,test:yaraTest},
-{t:'html',h:`<h3>Things to try</h3><ul><li><b>Lockpick</b>: delete <span class="mono">wide ascii</span> from the strings. Windows programs often store text as UTF-16, so the rule goes blind.</li><li><b>NightOwl hex</b>: change <span class="mono">??</span> to <span class="mono">46</span>. Wildcards let one rule survive small build differences.</li><li><b>Packer only</b> catches a legitimate tool: packing is not malice.</li><li>No rule catches the packed NightOwl DLL. Teams scan memory after it unpacks, or write a rule for the unpacked code.</li></ul>`}]},
+{t:'html',h:`<h3>Things to try</h3><ul><li><b>Lockpick</b>: delete <span class="mono">wide ascii</span> from the strings. Windows programs often store text as UTF-16, so the rule goes blind.</li><li><b>NightOwl hex</b>: change <span class="mono">??</span> to <span class="mono">41</span>. Wildcards let one rule survive small build differences.</li><li><b>Packer only</b> catches a legitimate tool: packing is not malice.</li><li>No rule catches the packed NightOwl DLL. Teams scan memory after it unpacks, or write a rule for the unpacked code.</li></ul>`}]},
 {id:'response',title:'From analysis to defence',nav:'Response',blocks:[
 {t:'html',h:`<div class="tablebox"><table class="stack"><thead><tr><th>What you found</th><th>What to do with it</th><th>How long it lasts</th></tr></thead><tbody>
 <tr><td>SHA-256 hashes</td><td>Block in EDR and the mail gateway; search for the file everywhere</td><td>Until the next build: one byte changes the hash</td></tr>
