@@ -32,7 +32,7 @@ const CAT=[
 [4,'Threat intel and hunting','Mapping campaigns to ATT&CK and hunting them'],
 [4,'AI and security','Prompt injection, model abuse and AI for defenders']
 ];
-const BUILT=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]);
+const BUILT=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]);
 const pad=n=>String(n).padStart(2,'0');
 const CFM={V:(document.currentScript&&new URL(document.currentScript.src).searchParams.get('v'))||'',$,$$,esc,h,wait,LEVELS,CAT,BUILT,mods:{},_wait:{},tests:[],blocks:{},
   register(m){this.mods[m.id]=m;(this._wait[m.id]||[]).splice(0).forEach(f=>f(m))}};
