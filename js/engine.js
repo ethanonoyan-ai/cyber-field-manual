@@ -252,5 +252,12 @@ CFM.selftest=async()=>{const f=[];for(const t of CFM.tests){try{const r=await t(
 
 document.addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const txt=b.parentElement.querySelector('code').textContent;navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)}).catch(()=>{b.textContent='Select text';setTimeout(()=>b.textContent='Copy',1400)})});
 addEventListener('hashchange',route);
-addEventListener('DOMContentLoaded',()=>{shell();route()});
+addEventListener('DOMContentLoaded',()=>{shell();route();checkFresh()});
+/* The course updates itself: every time the page opens it asks the server, bypassing caches, which asset version is current.
+   If this tab loaded an older copy, it reopens the same page at a new address so every file is fetched fresh. */
+async function checkFresh(){
+  if(!CFM.V||!/^https?:/.test(location.protocol))return;
+  try{const t=await (await fetch(location.pathname,{cache:'no-store'})).text();const v=(/engine\.js\?v=(\w+)/.exec(t)||[])[1];
+    if(v&&v!==CFM.V&&new URLSearchParams(location.search).get('v')!==v)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}
+}
 }

@@ -15,3 +15,4 @@ All labs are simulated and use documentation (RFC 5737) or private addresses. No
 
 Bump the `?v=` number on the three asset links in `index.html` whenever any file changes.
 Modules load with the same number, so a visitor never mixes old and new files.
+When a visitor opens the page, the engine checks the live index.html (bypassing caches) and reloads once if its own copy is older, so updates appear on the next visit.
