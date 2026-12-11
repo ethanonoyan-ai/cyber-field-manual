@@ -10,3 +10,8 @@ A hands-on cybersecurity course in a single web page, from networking basics to 
   - MITRE ATT&CK release versions from [attack-stix-data](https://github.com/mitre-attack/attack-stix-data)
 
 All labs are simulated and use documentation (RFC 5737) or private addresses. No progress or personal data is stored.
+
+## Publishing a change
+
+Bump the `?v=` number on the three asset links in `index.html` whenever any file changes.
+Modules load with the same number, so a visitor never mixes old and new files.

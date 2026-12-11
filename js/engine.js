@@ -34,7 +34,7 @@ const CAT=[
 ];
 const BUILT=new Set([1,2,3,4,5,6,7]);
 const pad=n=>String(n).padStart(2,'0');
-const CFM={$,$$,esc,h,wait,LEVELS,CAT,BUILT,mods:{},_wait:{},tests:[],blocks:{},
+const CFM={V:(document.currentScript&&new URL(document.currentScript.src).searchParams.get('v'))||'',$,$$,esc,h,wait,LEVELS,CAT,BUILT,mods:{},_wait:{},tests:[],blocks:{},
   register(m){this.mods[m.id]=m;(this._wait[m.id]||[]).splice(0).forEach(f=>f(m))}};
 window.CFM=CFM;
 
@@ -42,7 +42,7 @@ function loadMod(n){
   if(CFM.mods[n])return Promise.resolve(CFM.mods[n]);
   return new Promise((res,rej)=>{
     (CFM._wait[n]=CFM._wait[n]||[]).push(res);
-    if(!$(`script[data-mod="${n}"]`)){const s=document.createElement('script');s.src=`modules/m${pad(n)}.js`;s.dataset.mod=n;s.onerror=()=>rej(new Error('Could not load module '+n));document.body.appendChild(s)}
+    if(!$(`script[data-mod="${n}"]`)){const s=document.createElement('script');s.src=`modules/m${pad(n)}.js${CFM.V?'?v='+CFM.V:''}`;s.dataset.mod=n;s.onerror=()=>rej(new Error('Could not load module '+n));document.body.appendChild(s)}
   });
 }
 
