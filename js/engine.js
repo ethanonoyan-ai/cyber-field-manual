@@ -32,7 +32,7 @@ const CAT=[
 [4,'Threat intel and hunting','Mapping campaigns to ATT&CK and hunting them'],
 [4,'AI and security','Prompt injection, model abuse and AI for defenders']
 ];
-const BUILT=new Set([1,2,3,4,5,6,7]);
+const BUILT=new Set([1,2,3,4,5,6,7,8]);
 const pad=n=>String(n).padStart(2,'0');
 const CFM={V:(document.currentScript&&new URL(document.currentScript.src).searchParams.get('v'))||'',$,$$,esc,h,wait,LEVELS,CAT,BUILT,mods:{},_wait:{},tests:[],blocks:{},
   register(m){this.mods[m.id]=m;(this._wait[m.id]||[]).splice(0).forEach(f=>f(m))}};
@@ -140,6 +140,13 @@ B.sort=(b,el)=>{
   el.appendChild(wrap);
   CFM.tests.push(async()=>{const f=[];b.items.forEach(it=>{if(!(it[1]>=0&&it[1]<b.options.length))f.push('sort: bad answer index for "'+it[0]+'"')});sels.forEach((s,i)=>s.value=String(b.items[i][1]));if(check()!==sels.length)f.push('sort: right answers not all accepted');sels.forEach((s,i)=>s.value=String((b.items[i][1]+1)%b.options.length));if(check()!==0)f.push('sort: wrong answers accepted');$('.rs',wrap).click();return f});
 };
+/* step-through sequence: b.steps=[{m,who,tag,d}], b.src (html) */
+B.steps=(b,el)=>{
+  const box=h(`<div class="panel">${b.title?`<h3>${esc(b.title)}</h3>`:''}<div class="chain">${b.steps.map((x,i)=>`<div class="hop" data-i="${i}"><div class="num">${i+1}</div><div><b class="mono">${esc(x.m)}</b>${x.who?` <span class="tag">${esc(x.who)}</span>`:''}${x.tag?` <span class="tag" style="background:var(--ink);color:var(--bg)">${esc(x.tag)}</span>`:''}<div class="mini ans" hidden>${x.d}</div></div></div>`).join('')}</div><div class="btns"><button type="button" class="go nx">${esc(b.next||'Next step')}</button><button type="button" class="rs">Start over</button></div>${b.src?`<p class="src">${b.src}</p>`:''}</div>`);
+  let k=0;const ui=()=>{$$('.hop',box).forEach((x,i)=>{x.classList.toggle('on',i<k);x.classList.toggle('cur',i===k-1);$('.ans',x).hidden=i>=k});$('.nx',box).disabled=k>=b.steps.length};
+  $('.nx',box).onclick=()=>{k++;ui()};$('.rs',box).onclick=()=>{k=0;ui()};ui();el.appendChild(box);
+  CFM.tests.push(()=>{const f=[];$('.rs',box).click();for(let i=0;i<b.steps.length;i++)$('.nx',box).click();if($$('.hop.on',box).length!==b.steps.length)f.push('steps: not every step shown in "'+(b.title||b.steps[0].m)+'"');if(!$('.nx',box).disabled)f.push('steps: Next should stop at the end');$('.rs',box).click();return f});
+};
 B.custom=(b,el)=>{const box=h(`<div class="${b.panel?'panel':''}"></div>`);el.appendChild(box);b.render(box);if(b.test)CFM.tests.push(()=>b.test(box))};
 B.live=(b,el)=>CFM.live(el,b);
 
@@ -166,6 +173,15 @@ let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d
 for(let o=0;o<m.length;o+=64){for(let i=0;i<16;i++)W[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+(r(a,7)^r(a,18)^(a>>>3))+W[i-7]+(r(b,17)^r(b,19)^(b>>>10)))|0}
 let[a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
 H=H.map((x,i)=>(x+[a,b,c,d,e,f,g,h][i])|0)}return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}})();
+/* HMAC-SHA-256 (RFC 2104), synchronous; key and message as strings or byte arrays; returns hex */
+const toB=x=>typeof x==='string'?[...new TextEncoder().encode(x)]:[...x];
+const hexB=hx=>hx.match(/../g).map(b=>parseInt(b,16));
+CFM.hmac256=(key,msg)=>{let k=toB(key);if(k.length>64)k=hexB(CFM.sha256(k));while(k.length<64)k.push(0);
+  const inner=hexB(CFM.sha256([...k.map(b=>b^0x36),...toB(msg)]));return CFM.sha256([...k.map(b=>b^0x5c),...inner])};
+/* base64url (RFC 4648 section 5) */
+CFM.b64u={enc:x=>btoa(String.fromCharCode(...toB(x))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
+  bytes:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))},
+  dec:s=>new TextDecoder().decode(CFM.b64u.bytes(s)),hexToB64u:hx=>CFM.b64u.enc(hexB(hx))};
 CFM.ipv4ChecksumOk=b=>csum(b.slice(14,34))===0;
 CFM.hexdump=b=>{let o='';for(let i=0;i<b.length;i+=16){const r=b.slice(i,i+16);o+=i.toString(16).padStart(4,'0')+'  '+r.map(x=>x.toString(16).padStart(2,'0')).join(' ').padEnd(48)+' '+r.map(x=>x>31&&x<127?String.fromCharCode(x):'.').join('')+'\n'}return o.trimEnd()};
 
