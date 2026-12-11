@@ -32,7 +32,7 @@ const CAT=[
 [4,'Threat intel and hunting','Mapping campaigns to ATT&CK and hunting them'],
 [4,'AI and security','Prompt injection, model abuse and AI for defenders']
 ];
-const BUILT=new Set([1,2,3,4,5,6]);
+const BUILT=new Set([1,2,3,4,5,6,7]);
 const pad=n=>String(n).padStart(2,'0');
 const CFM={$,$$,esc,h,wait,LEVELS,CAT,BUILT,mods:{},_wait:{},tests:[],blocks:{},
   register(m){this.mods[m.id]=m;(this._wait[m.id]||[]).splice(0).forEach(f=>f(m))}};
@@ -159,6 +159,13 @@ CFM.tcpPacket=({smac,dmac,src,dst,sp,dp,seq=0,ack=0,flags=[],win=64240,ttl=64,id
   const ic=csum(ip);ip[10]=ic>>8;ip[11]=ic&255;
   return[...mac(dmac),...mac(smac),0x08,0x00,...ip,...tcp];
 };
+/* SHA-256 (FIPS 180-4), synchronous, for strings or byte arrays */
+CFM.sha256=(()=>{const K=[];let n=2,c=0;const fr=x=>(x-Math.floor(x))*2**32|0;while(c<64){let p=true;for(let d=2;d*d<=n;d++)if(n%d===0){p=false;break}if(p)K[c++]=fr(n**(1/3));n++}
+return str=>{const m=typeof str==='string'?[...new TextEncoder().encode(str)]:[...str],l=m.length*8;m.push(128);while(m.length%64!==56)m.push(0);for(let i=7;i>=0;i--)m.push(Math.floor(l/2**(8*i))&255);
+let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const W=new Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+for(let o=0;o<m.length;o+=64){for(let i=0;i<16;i++)W[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];for(let i=16;i<64;i++){const a=W[i-15],b=W[i-2];W[i]=(W[i-16]+(r(a,7)^r(a,18)^(a>>>3))+W[i-7]+(r(b,17)^r(b,19)^(b>>>10)))|0}
+let[a,b,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+W[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+H=H.map((x,i)=>(x+[a,b,c,d,e,f,g,h][i])|0)}return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}})();
 CFM.ipv4ChecksumOk=b=>csum(b.slice(14,34))===0;
 CFM.hexdump=b=>{let o='';for(let i=0;i<b.length;i+=16){const r=b.slice(i,i+16);o+=i.toString(16).padStart(4,'0')+'  '+r.map(x=>x.toString(16).padStart(2,'0')).join(' ').padEnd(48)+' '+r.map(x=>x>31&&x<127?String.fromCharCode(x):'.').join('')+'\n'}return o.trimEnd()};
 
@@ -168,7 +175,7 @@ function shell(){
   const nav=$('#modnav');
   nav.innerHTML=`<a href="#home">Course map</a>`+CAT.map((c,i)=>BUILT.has(i+1)?`<a href="#m${i+1}">${i+1}. ${esc(c[1])}</a>`:'').join('');
 }
-function markNav(id){$$('#modnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+id))}
+function markNav(id){const nav=$('#modnav');$$('a',nav).forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.toggleAttribute('aria-current',on);if(on&&nav.clientWidth)nav.scrollLeft=a.offsetLeft-nav.offsetLeft-(nav.clientWidth-a.offsetWidth)/2})}
 
 function courseMap(){
   let k=0;

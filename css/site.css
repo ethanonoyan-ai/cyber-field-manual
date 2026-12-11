@@ -152,3 +152,7 @@ textarea{width:100%;min-height:220px;font:14px/1.5 "JetBrains Mono",monospace;pa
 .hero-pic{min-width:0}
 .chips button{max-width:100%;overflow-wrap:anywhere;text-align:left;height:auto;padding:6px 10px;line-height:1.35}
 .stack td>a,.stack td>code{min-width:auto;flex:none}
+.top .brand{flex:none}
+.top .scroll{min-width:0;flex:1}
+pre.hex,pre.detail{color:var(--ink)}
+.sec{scroll-margin-top:112px}

@@ -1,0 +1,57 @@
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number: 4098 (0x1002)
+        Signature Algorithm: sha1WithRSAEncryption
+        Issuer: C = US, O = Shop Test, CN = legacy.shop.test
+        Validity
+            Not Before: Mar  3 00:00:00 2022 GMT
+            Not After : Mar  3 00:00:00 2025 GMT
+        Subject: C = US, O = Shop Test, CN = legacy.shop.test
+        Subject Public Key Info:
+            Public Key Algorithm: rsaEncryption
+                Public-Key: (2048 bit)
+                Modulus:
+                    00:a7:22:4d:7c:08:7f:88:54:3d:8c:84:da:0c:e9:
+                    9f:a1:8d:92:8b:6a:83:c0:4c:aa:a5:86:2a:76:5d:
+                    d6:fe:a0:a4:dd:4f:09:e3:6d:e7:93:66:e2:e5:d0:
+                    31:86:00:84:a2:4a:40:46:b1:f1:09:ac:2f:ce:9b:
+                    42:c7:99:21:44:9e:c9:b9:f2:8b:0f:fb:99:df:80:
+                    f7:f4:ea:bc:02:63:56:e5:91:64:f3:88:71:ba:76:
+                    b9:e5:a2:56:da:44:77:18:88:b2:4e:2f:27:68:0e:
+                    51:94:a9:21:ff:1e:8b:68:b5:5d:67:48:20:45:24:
+                    ca:e5:63:f8:52:b3:f9:87:44:07:a9:04:c9:f5:54:
+                    3a:78:1e:97:8e:1a:64:af:bd:31:9e:56:6b:dd:32:
+                    78:9f:b2:23:11:0e:97:08:c6:5a:37:08:c8:fa:e7:
+                    b4:10:54:50:b0:41:47:8d:64:63:f1:1d:64:70:b4:
+                    ed:b9:50:52:2e:a0:7c:3d:c5:d8:37:56:1f:71:d4:
+                    7f:84:fa:26:7d:d2:0d:a0:53:34:26:2c:5e:2d:94:
+                    ff:1b:8d:1d:e6:52:ab:fb:6f:fa:e7:1b:05:eb:a8:
+                    17:7a:5c:c3:54:c9:a5:26:52:a3:47:e5:7e:12:ce:
+                    95:e2:2d:bf:78:30:1a:cb:cf:c3:dc:3d:5b:0b:35:
+                    de:03
+                Exponent: 65537 (0x10001)
+        X509v3 extensions:
+            X509v3 Basic Constraints: 
+                CA:TRUE
+            X509v3 Subject Key Identifier: 
+                DE:A5:0D:35:1D:6F:8D:95:93:2F:B2:72:31:47:2E:B3:41:D5:48:EF
+            X509v3 Subject Alternative Name: 
+                DNS:legacy.shop.test
+    Signature Algorithm: sha1WithRSAEncryption
+    Signature Value:
+        27:2d:ec:ac:6f:f1:43:2f:1b:84:aa:2f:40:e7:14:a4:29:9e:
+        6b:f1:0d:9b:65:7e:d8:2b:9c:07:0e:0f:0d:5f:33:80:ae:25:
+        91:bf:77:1b:6d:dc:19:93:a5:ef:fb:c9:bf:b5:04:a5:f7:77:
+        44:c2:5f:e6:c6:2d:7b:e2:be:55:a3:0a:62:41:6b:b7:bb:87:
+        4b:87:d8:9d:c3:81:94:6a:78:67:06:4f:2a:d7:19:28:6b:45:
+        24:9d:99:cb:18:4f:e6:c2:0d:0f:ab:82:8f:3e:82:94:0e:bd:
+        a9:8f:78:15:ba:fc:8e:b5:d3:c6:33:cc:a8:c5:b9:d6:3c:09:
+        ff:49:05:7f:bb:12:14:5e:6d:2b:c1:63:18:c2:17:58:74:62:
+        0b:74:f9:b6:2b:e1:1e:ec:83:34:10:27:59:da:de:30:19:99:
+        6f:ac:61:fb:9d:d2:79:4b:49:95:0f:3b:a8:e9:76:76:8c:1f:
+        eb:4d:87:e1:f1:d2:da:88:97:69:50:12:d7:8d:90:01:4a:81:
+        28:c1:87:70:d7:50:ff:10:38:8e:f2:cd:76:1d:24:d8:f8:bf:
+        8a:6a:6b:ce:42:03:ac:c2:ba:5a:01:77:7c:ab:56:1e:92:07:
+        ef:e2:a9:fb:6e:75:21:95:22:ef:0a:27:01:32:79:c2:53:7d:
+        2f:cc:de:74
