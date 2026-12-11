@@ -261,6 +261,7 @@ footer{color:var(--muted);font-size:14px}
 <section class="band sec" id="updates"><div class="wrap">
 <h2>Live from the field</h2>
 <p>Pulled fresh from the sources each time you open this page; nothing runs while it is closed. <span id="liveStamp" class="mono" style="font-size:14px;color:var(--muted)"></span></p>
+<p id="liveHint" class="feedst bad" hidden>Some feeds could not load here. If you opened this page inside Claude, which blocks outside data, use the <a href="https://ethanonoyan-ai.github.io/cyber-field-manual/#updates">live site</a> instead.</p>
 <div class="live">
 <article class="panel"><h3>Actively exploited right now</h3><div class="feedst" id="kevSt">Loading CISA's catalog…</div><div id="kev"></div><div class="src">Source: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities</a>, via CISA's official <a href="https://github.com/cisagov/kev-data">kev-data</a> feed. Ties to modules 10, 13 and 14.</div></article>
 <article class="panel"><h3>New critical CVEs, last 7 days</h3><div class="feedst" id="nvdSt">Loading NIST's database…</div><div id="nvd"></div><div class="src">Source: <a href="https://nvd.nist.gov/developers/vulnerabilities">NIST National Vulnerability Database API</a>. Ties to module 10.</div></article>
@@ -471,7 +472,7 @@ const getJ=async(u)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),1
 const fmtD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''};
 const okId=s=>/^CVE-\d{4}-\d{4,}$/.test(s);
 const nvdLink=id=>okId(id)?`<a href="https://nvd.nist.gov/vuln/detail/${id}">${id}</a>`:`<b>${esc(id)}</b>`;
-const setSt=(id,txt,bad)=>{const e=$(id);e.textContent=txt;e.classList.toggle('bad',!!bad)};
+const setSt=(id,txt,bad)=>{const e=$(id);e.textContent=txt;e.classList.toggle('bad',!!bad);if(bad)$('#liveHint').hidden=false};
 const now=new Date();$('#liveStamp').textContent='Checked '+now.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+'.';
 getJ('https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json').then(j=>{
   const v=[...(j.vulnerabilities||[])].sort((a,b)=>String(b.dateAdded).localeCompare(String(a.dateAdded))).slice(0,6);
