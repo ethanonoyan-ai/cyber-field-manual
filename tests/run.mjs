@@ -109,6 +109,22 @@ for (const n of built.filter(n => !only.length || only.includes(n))) {
     await ctx.close();
   }
 }
+// module 6: run each Python solution with real CPython and compare to the expected output
+if (built.includes(6) && (!only.length || only.includes(6))) {
+  const { execFileSync } = await import('node:child_process');
+  const { page, ctx } = await newPage(1200);
+  await page.goto(base + '#m6'); await page.waitForSelector('.secnav');
+  const D = await page.evaluate(() => CFM.m6);
+  const f = [];
+  for (const e of D.ex) {
+    const run = code => { try { return execFileSync('python3', ['-I', '-c', D.prelude + '\n' + code], { encoding: 'utf8' }).trim(); } catch (err) { return 'ERROR ' + err.stderr; } };
+    const got = run(e.solution);
+    if (got !== e.expected) f.push(`python "${e.id}": solution printed ${JSON.stringify(got)}, expected ${JSON.stringify(e.expected)}`);
+    if (run(e.starter).startsWith('ERROR')) f.push(`python "${e.id}": starter code crashes`);
+  }
+  report('module 6 Python solutions (real CPython)', f);
+  await ctx.close();
+}
 await browser.close(); server.close();
 console.log(failures ? `\n${failures} problem(s) found` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

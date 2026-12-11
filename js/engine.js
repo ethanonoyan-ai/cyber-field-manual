@@ -32,7 +32,7 @@ const CAT=[
 [4,'Threat intel and hunting','Mapping campaigns to ATT&CK and hunting them'],
 [4,'AI and security','Prompt injection, model abuse and AI for defenders']
 ];
-const BUILT=new Set([1,2,3,4]);
+const BUILT=new Set([1,2,3,4,5,6]);
 const pad=n=>String(n).padStart(2,'0');
 const CFM={$,$$,esc,h,wait,LEVELS,CAT,BUILT,mods:{},_wait:{},tests:[],blocks:{},
   register(m){this.mods[m.id]=m;(this._wait[m.id]||[]).splice(0).forEach(f=>f(m))}};
@@ -131,6 +131,15 @@ B.capture=(b,el)=>{
   CFM.tests.push(async()=>{const f=[];b.packets.forEach((p,i)=>{show(i);if(!det.textContent.trim())f.push(`capture: packet ${p.n} has no details`);if(p.bytes&&!CFM.ipv4ChecksumOk(p.bytes))f.push(`capture: packet ${p.n} has a bad IPv4 checksum`)});det.textContent='Select a packet on the left.';hx.hidden=true;$$('tr.sel',tb).forEach(r=>r.classList.remove('sel'));return f});
 };
 
+/* sorting exercise: pick the right category for each item */
+B.sort=(b,el)=>{
+  const wrap=h(`<div class="panel">${b.title?`<h3>${esc(b.title)}</h3>`:''}${b.intro?`<p>${b.intro}</p>`:''}<div class="tablebox"><table class="stack"><thead><tr><th>${esc(b.itemLabel||'Item')}</th><th>${esc(b.pickLabel||'Your answer')}</th></tr></thead><tbody>${b.items.map((it,i)=>`<tr><td>${esc(it[0])}<div class="fb mini" data-e="${i}"></div></td><td><select data-i="${i}" aria-label="Answer for item ${i+1}"><option value="">Choose…</option>${b.options.map((o,j)=>`<option value="${j}">${esc(o)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div><div class="btns"><button type="button" class="go ck">Check answers</button><button type="button" class="rs">Clear</button></div><div class="fb sc"></div></div>`);
+  const sels=$$('select',wrap);
+  const check=()=>{let n=0;sels.forEach((s,i)=>{const it=b.items[i],ok=+s.value===it[1]&&s.value!=='';if(ok)n++;const e=$(`[data-e="${i}"]`,wrap);e.className='fb mini '+(ok?'ok':'no');e.textContent=s.value===''?'Pick an answer.':(ok?'Right. ':'Not quite: '+b.options[it[1]]+'. ')+(s.value===''?'':it[2])});const sc=$('.sc',wrap);sc.className='fb sc '+(n===sels.length?'ok':'');sc.textContent=`${n} of ${sels.length} correct.`;return n};
+  $('.ck',wrap).onclick=check;$('.rs',wrap).onclick=()=>{sels.forEach(s=>s.value='');$$('[data-e]',wrap).forEach(e=>e.textContent='');$('.sc',wrap).textContent=''};
+  el.appendChild(wrap);
+  CFM.tests.push(async()=>{const f=[];b.items.forEach(it=>{if(!(it[1]>=0&&it[1]<b.options.length))f.push('sort: bad answer index for "'+it[0]+'"')});sels.forEach((s,i)=>s.value=String(b.items[i][1]));if(check()!==sels.length)f.push('sort: right answers not all accepted');sels.forEach((s,i)=>s.value=String((b.items[i][1]+1)%b.options.length));if(check()!==0)f.push('sort: wrong answers accepted');$('.rs',wrap).click();return f});
+};
 B.custom=(b,el)=>{const box=h(`<div class="${b.panel?'panel':''}"></div>`);el.appendChild(box);b.render(box);if(b.test)CFM.tests.push(()=>b.test(box))};
 B.live=(b,el)=>CFM.live(el,b);
 
