@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cybersecurity field manual</title>
+<meta name="claude:search" content="A hands-on cybersecurity course page that starts with networking fundamentals and shows live vulnerability and threat feeds. Learners wrap a packet layer by layer, step through a TCP handshake, type commands into a simulated terminal, dissect a packet capture to find a flag, drill subnetting and take a quiz. Every lesson cites its primary sources such as IETF RFCs and official tool documentation. It resembles an interactive textbook or a beginner capture-the-flag lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE everyday learning, precise like a field manual
+   IDEA a network engineer's field manual with a working bench: packets, wire, terminal
+   PICTURE a packet being wrapped layer by layer, drawn as a byte bar to scale
+   COLOUR steel ground, white panels, black terminal, alarm red for what matters
+   TYPE Inter Tight display + Inter text + JetBrains Mono for wire and commands
+   LAYOUT title and lesson left, the packet bench right; stacks to title, bench, text on phones */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#0d0f11,#eef1f3);--muted:light-dark(#47505a,#a6b0b9);--line:light-dark(#b8c1c9,#363c43);--red:light-dark(#d81e12,#ff5a4c);--soft:light-dark(#eef1f3,#262b30);--term:#0e1012;--termink:#e4e8eb;--eth:light-dark(#5b6b7a,#7d8e9e);--ip:light-dark(#1d5fa8,#5b9be0);--tcp:light-dark(#0f7a5c,#3fbf94);--app:light-dark(#d81e12,#ff5a4c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,4.6vw,50px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:19px}
+p{margin:0 0 .8em;max-width:68ch}
+a{color:var(--ip)}
+code,kbd,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(5vw,16px)}
+.top .wrap{display:flex;gap:18px;align-items:center}
+.brand{font:700 17px "Inter Tight",sans-serif;white-space:nowrap}
+.brand b{color:var(--red)}
+.scroll{overflow-x:auto;display:flex;gap:4px;scrollbar-width:thin}
+.scroll a{flex:none;color:inherit;text-decoration:none;padding:8px 10px;border-radius:6px;font-size:14px;opacity:.85}
+.scroll a:hover,.scroll a:focus-visible{opacity:1;background:color-mix(in srgb,var(--bg) 18%,transparent)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.kicker{color:var(--muted);font-weight:600;margin-bottom:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.2vw,24px)}
+.bench h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bytes{display:flex;height:76px;border-radius:6px;overflow:hidden;margin:16px 0 8px;border:1px solid var(--line)}
+.seg{display:flex;align-items:center;justify-content:center;color:#fff;font:600 13px "JetBrains Mono",monospace;text-align:center;padding:2px;transition:flex-grow .45s ease}
+.seg span{display:block;line-height:1.2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.nest{margin-top:14px;font:14px/1.45 "JetBrains Mono",monospace}
+.nest div{border:2px solid;border-radius:6px;padding:8px 10px 10px;margin-top:6px}
+.nest b{font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.step-note{min-height:4.6em;margin-top:12px;padding:12px 14px;background:var(--soft);border-radius:8px}
+.sec{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px}
+.tablebox{overflow-x:auto}
+.fig{position:relative;min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font-family:"JetBrains Mono",monospace;font-size:14px;fill:var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.tool h3{margin-bottom:6px}
+.tool dl{margin:0}
+.tool dt{font-weight:600;margin-top:10px}
+.tool dd{margin:2px 0 0}
+pre{background:var(--term);color:var(--termink);padding:12px 14px;border-radius:8px;overflow-x:auto;margin:6px 0;position:relative}
+.cp{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px;font-size:13px;background:#2a2f34;color:#e4e8eb;border-color:#444}
+.src{font-size:14px;color:var(--muted);margin-top:10px}
+.term{background:var(--term);color:var(--termink);border-radius:10px;padding:14px;font:14px/1.5 "JetBrains Mono",monospace;height:440px;display:flex;flex-direction:column}
+.out{flex:1;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.out .cmd{color:#fff}
+.out .cmd::before{content:"student@lab:~$ ";color:#ff6b5e}
+.out .ex{color:#9fd8c4;border-left:2px solid #3fbf94;padding-left:10px;margin:6px 0 12px;white-space:normal;font-family:Inter,sans-serif;font-size:14px}
+.out .err{color:#ff8a80}
+.prompt{display:flex;gap:8px;align-items:center;border-top:1px solid #2c3136;padding-top:10px}
+.prompt label{color:#ff6b5e;white-space:nowrap}
+.prompt input{flex:1;background:transparent;border:0;color:#fff;font:16px "JetBrains Mono",monospace;min-height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{min-height:36px;font:13px "JetBrains Mono",monospace;padding:0 10px}
+.pk tbody tr{cursor:pointer}
+.pk tbody tr:hover{background:var(--soft)}
+.pk tr.sel{background:color-mix(in srgb,var(--red) 14%,var(--panel))}
+.pk td{font:13px "JetBrains Mono",monospace;white-space:nowrap}
+.pk td:last-child{white-space:normal;min-width:16em}
+.detail{font:13px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:8px;padding:12px;min-height:180px;margin:0}
+.q{margin-top:14px}
+.q label{display:block;font-weight:600;margin-bottom:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{font:16px "JetBrains Mono",monospace;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:min(100%,18em)}
+.fb{font-size:15px;margin-top:6px;min-height:1.5em}
+.ok{color:var(--tcp);font-weight:600}
+.no{color:var(--red);font-weight:600}
+.quiz ol{padding-left:1.2em;margin:0}
+.quiz li{margin-bottom:22px}
+.opts{display:grid;gap:6px;margin-top:8px}
+.opts button{text-align:left;font-weight:500;justify-content:flex-start;padding:10px 14px;min-height:44px;line-height:1.35}
+.opts button.right{border-color:var(--tcp);background:color-mix(in srgb,var(--tcp) 15%,var(--panel))}
+.opts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--panel))}
+.score{font:700 clamp(28px,4vw,40px) "Inter Tight",sans-serif}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:14px}
+.feedst{font-size:14px;color:var(--muted);margin-bottom:8px}
+.feedst.bad{color:var(--red)}
+.item{padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item a{font:600 14px "JetBrains Mono",monospace}
+.item .meta{font-size:14px;color:var(--muted)}
+.item p{font-size:15px;margin:4px 0 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--red) 15%,var(--panel));color:var(--red);margin-left:6px;white-space:nowrap}
+.big{font:700 34px "Inter Tight",sans-serif;line-height:1}
+.news li{margin-bottom:10px}
+.news time{font-weight:600;white-space:nowrap}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.map ol{margin:8px 0 0;padding-left:1.6em}
+.map li{margin-bottom:4px;color:var(--muted)}
+.map li.on{color:var(--ink);font-weight:600}
+.map li.on::after{content:" (open now)";color:var(--red);font-weight:500}
+.srcs li{margin-bottom:6px}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;color:var(--muted);flex:none;width:7.5em}.term{height:380px}.seg{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.seg{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="wrap">
+<div class="brand">Cyber <b>field manual</b></div>
+<div class="scroll">
+<a href="#lesson">Lesson</a><a href="#handshake">Handshake</a><a href="#tools">Tools</a><a href="#terminal">Terminal</a><a href="#capture">Capture lab</a><a href="#subnets">Subnet drill</a><a href="#quiz">Quiz</a><a href="#updates">Live feed</a><a href="#sources">Sources</a><a href="#course">Course map</a>
+</div></div></nav>
+
+<header class="band"><div class="wrap hero">
+<div>
+<div class="kicker">Level 1 Foundations, module 1 of 24</div>
+<h1>Networking: how data crosses the wire</h1>
+<p>Every attack and every defense travels as packets. Before you can scan a network, read a capture or write a firewall rule, you need to see what a packet is made of and how two machines agree to talk.</p>
+<p>Start on the bench: wrap a web request in each layer's header, the way your computer does before it sends anything. Then work down the page, doing each lab as you go.</p>
+<p class="src">Header sizes from <a href="https://www.rfc-editor.org/rfc/rfc791">RFC 791</a> (IPv4) and <a href="https://www.rfc-editor.org/rfc/rfc9293">RFC 9293</a> (TCP); minimums shown, options can add more.</p>
+</div>
+<div class="panel bench" id="bench">
+<h3><span>Packet bench</span><span class="mono" id="total" style="color:var(--muted);font-size:14px"></span></h3>
+<div class="bytes" id="bytes" aria-live="polite"></div>
+<div class="legend"><span><i style="background:var(--eth)"></i>Ethernet</span><span><i style="background:var(--ip)"></i>IPv4</span><span><i style="background:var(--tcp)"></i>TCP</span><span><i style="background:var(--app)"></i>HTTP data</span></div>
+<div class="nest" id="nest"></div>
+<div class="step-note" id="note"></div>
+<div class="btns"><button class="go" id="wrapB">Wrap next layer</button><button id="unwrapB">Unwrap</button><button id="resetB">Start over</button></div>
+</div>
+</div></header>
+
+<section class="band sec" id="lesson"><div class="wrap">
+<h2>Four layers, each with one job</h2>
+<p>The internet's own standards describe four layers (<a href="https://www.rfc-editor.org/rfc/rfc1122">RFC 1122</a>). The seven-layer OSI model you'll also hear about splits the top and bottom layers further; people still say "layer 7" for applications and "layer 3" for IP.</p>
+<div class="tablebox"><table class="stack">
+<thead><tr><th>Layer</th><th>Its job</th><th>Examples</th><th>Unit</th><th>Why security cares</th></tr></thead>
+<tbody>
+<tr><td>Application (OSI 5 to 7)</td><td>What the program wants to say</td><td>HTTP, DNS, SSH, SMTP</td><td>Message</td><td>Most attacks on web apps and most phishing live here</td></tr>
+<tr><td>Transport (OSI 4)</td><td>Which program on the machine, and reliable delivery</td><td>TCP, UDP</td><td>Segment or datagram</td><td>Ports reveal services; scanners probe them</td></tr>
+<tr><td>Internet (OSI 3)</td><td>Which machine, and the route there</td><td>IPv4, IPv6, ICMP</td><td>Packet</td><td>Source addresses can be spoofed; firewalls filter here</td></tr>
+<tr><td>Link (OSI 1 to 2)</td><td>Getting bits to the next device on this network</td><td>Ethernet, Wi-Fi</td><td>Frame</td><td>ARP spoofing and rogue Wi-Fi attack the local hop</td></tr>
+</tbody></table></div>
+<div class="two" style="margin-top:28px">
+<div>
+<h3>Addresses and ports</h3>
+<p>An <b>IP address</b> names a machine. IPv4 addresses are 32 bits, written as four numbers from 0 to 255. Three ranges are private and never routed on the public internet: 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 (<a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918</a>).</p>
+<p>A <b>port</b> names a program on that machine, from 0 to 65535. Ports 0 to 1023 are the well-known system ports (<a href="https://www.rfc-editor.org/rfc/rfc6335">RFC 6335</a>); <a href="https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml">IANA keeps the registry</a>. A service can run on any port, so a port number is a hint, not proof.</p>
+</div>
+<div class="tablebox"><table>
+<thead><tr><th>Port</th><th>Service</th><th>Transport</th></tr></thead>
+<tbody>
+<tr><td class="mono">22</td><td>SSH remote shell</td><td>TCP</td></tr>
+<tr><td class="mono">25</td><td>SMTP mail</td><td>TCP</td></tr>
+<tr><td class="mono">53</td><td>DNS</td><td>UDP and TCP</td></tr>
+<tr><td class="mono">80</td><td>HTTP</td><td>TCP</td></tr>
+<tr><td class="mono">443</td><td>HTTPS</td><td>TCP (and UDP for HTTP/3)</td></tr>
+<tr><td class="mono">445</td><td>SMB file sharing</td><td>TCP</td></tr>
+<tr><td class="mono">3389</td><td>Windows Remote Desktop</td><td>TCP</td></tr>
+</tbody></table></div>
+</div>
+<div class="two" style="margin-top:20px">
+<div><h3>TCP: reliable, ordered, connected</h3><p>TCP numbers every byte, acknowledges what arrived and resends what didn't. It opens with a three-way handshake and closes with FIN packets. Its header carries flags: SYN, ACK, FIN, RST, PSH, URG, ECE and CWR (<a href="https://www.rfc-editor.org/rfc/rfc9293">RFC 9293</a>).</p></div>
+<div><h3>UDP: fast, fire and forget</h3><p>UDP adds only an 8-byte header with ports, a length and a checksum (<a href="https://www.rfc-editor.org/rfc/rfc768">RFC 768</a>). No handshake, no resend. DNS lookups, video calls and games use it. With no handshake, a UDP port that stays silent could be open or filtered, which makes UDP scans slow and uncertain.</p></div>
+</div>
+</div></section>
+
+<section class="band sec" id="handshake"><div class="wrap two">
+<div>
+<h2>Step through a TCP connection</h2>
+<p>Each side picks a random starting sequence number, and each acknowledgment says "I've received everything up to here, send the next byte". Step through a short web request below.</p>
+<div class="step-note" id="hsNote"></div>
+<div class="btns"><button class="go" id="hsNext">Next packet</button><button id="hsBack">Back</button><button id="hsReset">Start over</button></div>
+<p class="src" style="margin-top:14px">Why it matters: an Nmap SYN scan sends only the first packet. A SYN-ACK back means the port is open, an RST means closed, and silence usually means a firewall dropped it (<a href="https://nmap.org/book/synscan.html">Nmap reference</a>).</p>
+</div>
+<div class="panel"><div class="fig"><svg id="hsSvg" role="img" aria-label="Packet exchange between client and server"></svg></div></div>
+</div></section>
+
+<section class="band sec" id="tools"><div class="wrap">
+<h2>The tools, in depth</h2>
+<p>These four ship with almost every security toolkit. Learn what each one actually sends, so you can read its output instead of trusting it.</p>
+<div class="tools" id="toolCards"></div>
+</div></section>
+
+<section class="band sec" id="terminal"><div class="wrap two">
+<div>
+<h2>Practice in the terminal</h2>
+<p>This is a simulated Linux shell on a lab network; nothing leaves your browser. Type a command, or tap one below. Each result is followed by a short note explaining the lines that matter.</p>
+<p>The lab uses addresses reserved for documentation (<a href="https://www.rfc-editor.org/rfc/rfc5737">RFC 5737</a>), so you never touch a real host. Try <code>help</code> first.</p>
+<div class="chips" id="chips"></div>
+<p class="src">Want the real thing? Nmap's makers allow scans of <code>scanme.nmap.org</code>. Only ever scan machines you own or have written permission to test.</p>
+</div>
+<div class="term" role="region" aria-label="Simulated terminal">
+<div class="out" id="out" aria-live="polite"></div>
+<form class="prompt" id="tform"><label for="tin">student@lab:~$</label><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></form>
+</div>
+</div></section>
+
+<section class="band sec" id="capture"><div class="wrap">
+<h2>Capture lab: what happened on this network?</h2>
+<p>An intrusion detection alert fired on host 10.0.0.5. Below is the capture. Click a packet to decode it layer by layer, then answer the three questions. Hint: watch the TCP flags.</p>
+<div class="two">
+<div class="panel tablebox" style="padding:8px"><table class="pk"><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Proto</th><th>Info</th></tr></thead><tbody id="pkBody"></tbody></table></div>
+<div>
+<h3>Packet details</h3>
+<pre class="detail" id="pkDetail">Select a packet on the left.</pre>
+<div class="q"><label for="a1">1. Which IP address ran the scan?</label><div class="row"><input type="text" id="a1" placeholder="e.g. 192.0.2.1"><button data-q="1">Check</button></div><div class="fb" id="f1"></div></div>
+<div class="q"><label for="a2">2. Which ports were open? (comma separated)</label><div class="row"><input type="text" id="a2" placeholder="e.g. 21, 443"><button data-q="2">Check</button></div><div class="fb" id="f2"></div></div>
+<div class="q"><label for="a3">3. What flag did the attacker download?</label><div class="row"><input type="text" id="a3" placeholder="FLAG{...}"><button data-q="3">Check</button></div><div class="fb" id="f3"></div></div>
+</div>
+</div>
+</div></section>
+
+<section class="band sec" id="subnets"><div class="wrap two">
+<div>
+<h2>Subnet drill</h2>
+<p>The number after the slash says how many leading bits are the network part (<a href="https://www.rfc-editor.org/rfc/rfc4632">RFC 4632</a>). The rest identify hosts. The first address is the network itself and the last is broadcast, so a /24 has 256 addresses and 254 usable hosts.</p>
+<p>Defenders use this to scope firewall rules and scans; attackers use it to know how big a network they've landed in.</p>
+<p class="mono" style="font-size:14px;color:var(--muted)">usable hosts = 2<sup>(32 − prefix)</sup> − 2</p>
+</div>
+<div class="panel">
+<div class="kicker">Work out this block</div>
+<div class="score mono" id="sbQ" style="font-size:clamp(24px,4vw,34px)"></div>
+<div class="q"><label for="sn">Network address</label><input type="text" id="sn"></div>
+<div class="q"><label for="sbc">Broadcast address</label><input type="text" id="sbc"></div>
+<div class="q"><label for="sh">Usable hosts</label><input type="text" id="sh" inputmode="numeric"></div>
+<div class="btns"><button class="go" id="sbCheck">Check</button><button id="sbShow">Show working</button><button id="sbNew">New block</button></div>
+<div class="fb" id="sbFb" style="white-space:pre-wrap"></div>
+</div>
+</div></section>
+
+<section class="band sec quiz" id="quiz"><div class="wrap two">
+<div><h2>Check yourself</h2><p>Six questions. Each answer explains why, with the source.</p><div class="score" id="qScore">0 of 6</div><button id="qReset" style="margin-top:10px">Reset quiz</button></div>
+<ol id="qList"></ol>
+</div></section>
+
+<section class="band sec" id="updates"><div class="wrap">
+<h2>Live from the field</h2>
+<p>Pulled fresh from the sources each time you open this page; nothing runs while it is closed. <span id="liveStamp" class="mono" style="font-size:14px;color:var(--muted)"></span></p>
+<div class="live">
+<article class="panel"><h3>Actively exploited right now</h3><div class="feedst" id="kevSt">Loading CISA's catalog…</div><div id="kev"></div><div class="src">Source: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities</a>, via CISA's official <a href="https://github.com/cisagov/kev-data">kev-data</a> feed. Ties to modules 10, 13 and 14.</div></article>
+<article class="panel"><h3>New critical CVEs, last 7 days</h3><div class="feedst" id="nvdSt">Loading NIST's database…</div><div id="nvd"></div><div class="src">Source: <a href="https://nvd.nist.gov/developers/vulnerabilities">NIST National Vulnerability Database API</a>. Ties to module 10.</div></article>
+<article class="panel"><h3>Attacker techniques</h3><div class="feedst" id="attSt">Loading MITRE ATT&amp;CK…</div><div id="att"></div><div class="src">Source: <a href="https://github.com/mitre-attack/attack-stix-data">MITRE ATT&amp;CK data</a> and <a href="https://attack.mitre.org/resources/updates/">release notes</a>. Ties to modules 14 to 16 and 22 to 24.</div></article>
+</div>
+<h3 style="margin-top:28px">Reference changes this course follows</h3>
+<ul class="news">
+<li><time>Oct 13, 2026</time>: MITRE ATT&amp;CK v20 released, adding AI-focused Enterprise techniques, new ICS techniques and campaigns including attacks on U.S. water utilities. <a href="https://attack.mitre.org/resources/updates/">ATT&amp;CK updates</a></li>
+<li><time>Nov 2025</time>: OWASP Top 10:2025 published. Broken Access Control stays first; Software Supply Chain Failures and Mishandling of Exceptional Conditions are new categories. <a href="https://top10.owasp.org/2025/0x00_2025-Introduction/">OWASP Top 10:2025</a></li>
+</ul>
+</div></section>
+
+<section class="band sec" id="sources"><div class="wrap">
+<h2>Sources for this module</h2>
+<ul class="srcs">
+<li><a href="https://www.rfc-editor.org/rfc/rfc1122">RFC 1122</a>, Requirements for Internet Hosts (the four-layer model)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc791">RFC 791</a>, Internet Protocol (IPv4 header, TTL, protocol numbers)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9293">RFC 9293</a>, Transmission Control Protocol (handshake, flags, sequence numbers)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc768">RFC 768</a>, User Datagram Protocol</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc792">RFC 792</a>, Internet Control Message Protocol (echo, time exceeded)</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc1918">RFC 1918</a>, private address ranges; <a href="https://www.rfc-editor.org/rfc/rfc4632">RFC 4632</a>, CIDR; <a href="https://www.rfc-editor.org/rfc/rfc5737">RFC 5737</a>, documentation addresses</li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc6335">RFC 6335</a> and the <a href="https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml">IANA port registry</a></li>
+<li><a href="https://www.tcpdump.org/manpages/tcpdump.1.html">tcpdump manual</a> and <a href="https://www.tcpdump.org/manpages/pcap-filter.7.html">pcap-filter manual</a></li>
+<li><a href="https://www.wireshark.org/docs/wsug_html_chunked/">Wireshark User's Guide</a> and <a href="https://www.wireshark.org/docs/dfref/">display filter reference</a></li>
+<li><a href="https://nmap.org/book/synscan.html">Nmap: TCP SYN scan</a>; <a href="https://man7.org/linux/man-pages/man8/ping.8.html">ping</a>, <a href="https://man7.org/linux/man-pages/man8/traceroute.8.html">traceroute</a> and <a href="https://man7.org/linux/man-pages/man8/ss.8.html">ss</a> manual pages</li>
+</ul>
+</div></section>
+
+<section class="band sec" id="course"><div class="wrap">
+<h2>Course map</h2>
+<p>Twenty-four modules from first principles to specialist work. Module 1 is open; the rest are being built in this order.</p>
+<div class="map" id="map"></div>
+</div></section>
+
+<footer class="band sec"><div class="wrap">Built for self-study. All labs are simulated; the capture and terminal output are written for teaching and use documentation or private addresses. No progress or personal data is stored.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- packet bench ---------- */
+const L=[
+{k:'app',name:'HTTP data',bytes:120,col:'var(--app)',hdr:'GET / HTTP/1.1  Host: example.lab ...',note:'Your browser writes the request: plain text such as "GET / HTTP/1.1" plus headers. This is the payload every lower layer will carry. With HTTPS it would be encrypted by TLS first.'},
+{k:'tcp',name:'TCP header',bytes:20,col:'var(--tcp)',hdr:'src port 51514  dst port 80  seq 1001  ack 5001  flags PSH,ACK',note:'TCP adds 20 bytes: source and destination ports (which program), sequence and acknowledgment numbers (ordering and reliability), and flags. Port 80 tells the server this is for its web service.'},
+{k:'ip',name:'IPv4 header',bytes:20,col:'var(--ip)',hdr:'src 192.0.2.10  dst 203.0.113.10  TTL 64  protocol 6 (TCP)',note:'IP adds 20 bytes: source and destination addresses (which machine), a TTL that drops by one at every router, and protocol 6 meaning "TCP is inside". Routers read only this layer to forward the packet.'},
+{k:'eth',name:'Ethernet header',bytes:14,col:'var(--eth)',hdr:'dst MAC 3c:22:fb:10:aa:01  src MAC 00:1a:2b:3c:4d:5e  type 0x0800 (IPv4)',note:'Ethernet adds a 14-byte header with MAC addresses for the next hop only (usually your router) and type 0x0800 for IPv4, plus a 4-byte checksum trailer. It is rewritten at every hop; the IP addresses are not.'}
+];
+let lv=1;
+function bench(){
+  const on=L.slice(0,lv);
+  const segs=[];
+  if(lv>=4)segs.push({t:'Eth 14',b:14,c:L[3].col});
+  if(lv>=3)segs.push({t:'IP 20',b:20,c:L[2].col});
+  if(lv>=2)segs.push({t:'TCP 20',b:20,c:L[1].col});
+  segs.push({t:'HTTP 120',b:120,c:L[0].col});
+  if(lv>=4)segs.push({t:'FCS 4',b:4,c:L[3].col});
+  const tot=segs.reduce((a,s)=>a+s.b,0);
+  $('#bytes').innerHTML=segs.map(s=>`<div class="seg" style="flex:${Math.max(s.b,14)} 1 0;background:${s.c}" title="${s.t} bytes"><span>${s.t.replace(' ','<br>')}</span></div>`).join('');
+  $('#total').textContent=tot+' bytes on the wire';
+  let h=`<div style="border-color:${L[0].col}"><b>${L[0].name}</b><br>${esc(L[0].hdr)}</div>`;
+  for(let i=1;i<lv;i++)h=`<div style="border-color:${L[i].col}"><b>${L[i].name}</b>: ${esc(L[i].hdr)}${h}</div>`;
+  $('#nest').innerHTML=h;
+  $('#note').textContent=L[lv-1].note;
+  $('#wrapB').disabled=lv>=4;$('#unwrapB').disabled=lv<=1;
+  $('#wrapB').textContent=lv>=4?'Ready to send':'Wrap in '+L[lv].name.replace(' header','');
+}
+$('#wrapB').onclick=()=>{if(lv<4){lv++;bench()}};
+$('#unwrapB').onclick=()=>{if(lv>1){lv--;bench()}};
+$('#resetB').onclick=()=>{lv=1;bench()};
+bench();
+
+/* ---------- handshake ---------- */
+const HS=[
+{d:'c',l:'SYN',s:'seq=1000',n:'1. Client to server, SYN: "I want to connect to port 80. My bytes will start counting from 1000." This is all a SYN scan sends.'},
+{d:'s',l:'SYN-ACK',s:'seq=5000 ack=1001',n:'2. Server replies SYN-ACK: "Port 80 is open. I acknowledge your 1000, so send byte 1001 next. My own count starts at 5000."'},
+{d:'c',l:'ACK',s:'seq=1001 ack=5001',n:'3. Client sends ACK: "Got your 5000." The connection is now established. Three packets, no data yet.'},
+{d:'c',l:'PSH,ACK  GET /',s:'seq=1001 len=120',n:'4. Client sends 120 bytes of HTTP request. The PSH flag asks the server to hand the data to the web server program right away.'},
+{d:'s',l:'ACK + HTTP 200',s:'seq=5001 ack=1121',n:'5. Server acknowledges 1121 (1001 + 120 bytes) and sends the web page back in the same packet.'},
+{d:'c',l:'FIN,ACK',s:'seq=1121',n:'6. Client is done: FIN means "no more data from me". The server sends its own FIN and each side ACKs, closing the connection.'},
+{d:'s',l:'RST (alternative)',s:'closed port',n:'Alternative ending: if port 80 had been closed, the server would have answered step 1 with RST instead of SYN-ACK. That single difference is how port scanners tell open from closed.'}
+];
+let hs=0;const svg=$('#hsSvg');
+function drawHS(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const xc=Math.max(50,W*.16),xs=W-Math.max(50,W*.16),top=48,gap=(H-top-20)/HS.length;
+  let g=`<line x1="${xc}" y1="${top-8}" x2="${xc}" y2="${H-10}" stroke="var(--line)" stroke-width="3"/><line x1="${xs}" y1="${top-8}" x2="${xs}" y2="${H-10}" stroke="var(--line)" stroke-width="3"/>`;
+  g+=`<text x="${xc}" y="22" text-anchor="middle" font-weight="600">Client</text><text x="${xs}" y="22" text-anchor="middle" font-weight="600">Server :80</text>`;
+  const narrow=W<460;
+  for(let i=0;i<hs;i++){
+    const p=HS[i],y1=top+i*gap+4,y2=y1+gap*.62,a=p.d==='c'?xc:xs,b=p.d==='c'?xs:xc;
+    const col=i===6?'var(--red)':(p.d==='c'?'var(--ip)':'var(--tcp)'),cur=i===hs-1;
+    const ang=Math.atan2(y2-y1,b-a),hx=b-12*Math.cos(ang),hy=y2-12*Math.sin(ang),px=6*Math.sin(ang),py=-6*Math.cos(ang);
+    g+=`<line x1="${a}" y1="${y1}" x2="${hx}" y2="${hy}" stroke="${col}" stroke-width="${cur?3.5:2.2}" ${i===6?'stroke-dasharray="6 5"':''}/><polygon points="${b},${y2} ${hx+px},${hy+py} ${hx-px},${hy-py}" style="fill:${col}"/>`;
+    const mx=(xc+xs)/2,my=(y1+y2)/2;
+    g+=`<text x="${mx}" y="${my-6}" text-anchor="middle" font-weight="600" style="fill:${col}">${esc(p.l)}</text>`;
+    if(!narrow)g+=`<text x="${mx}" y="${my+14}" text-anchor="middle" style="fill:var(--muted);font-size:13px">${esc(p.s)}</text>`;
+  }
+  svg.innerHTML=g;
+}
+function hsUI(){$('#hsNote').textContent=hs?HS[hs-1].n:'Press Next packet to send the first packet.';$('#hsNext').disabled=hs>=HS.length;$('#hsBack').disabled=hs<=0;drawHS()}
+$('#hsNext').onclick=()=>{hs++;hsUI()};$('#hsBack').onclick=()=>{hs--;hsUI()};$('#hsReset').onclick=()=>{hs=0;hsUI()};
+const hsRO=new ResizeObserver(drawHS);hsRO.observe(svg);hsUI();
+
+/* ---------- tool cards ---------- */
+const TOOLS=[
+{n:'ping',w:'Asks "are you there?" and times the answer.',h:'Sends ICMP Echo Request (type 8) and waits for Echo Reply (type 0). The TTL in the reply hints at the distance and operating system: Linux usually starts at 64, Windows at 128.',c:['ping -c 4 203.0.113.10','ping -c 4 -s 1400 203.0.113.10'],r:'"time=" is round-trip delay. Packet loss above 0% means drops along the path. No reply does not prove the host is down: many firewalls block ICMP.',sec:'Defenders use it to check reachability; attackers use ping sweeps to find live hosts, which is why ICMP is often filtered.',s:['https://man7.org/linux/man-pages/man8/ping.8.html','ping manual'],s2:['https://www.rfc-editor.org/rfc/rfc792','RFC 792']},
+{n:'traceroute',w:'Maps every router between you and a target.',h:'Sends probes with TTL 1, then 2, then 3. Each router that drops a probe for TTL reaching zero answers with ICMP Time Exceeded (type 11), revealing itself. Linux traceroute uses UDP probes to high ports by default; Windows tracert uses ICMP.',c:['traceroute 203.0.113.10','traceroute -I 203.0.113.10','traceroute -T -p 443 203.0.113.10'],r:'Each line is one hop with three timings. "* * *" means that router didn\'t answer, which is common and not always a problem.',sec:'Reveals network layout and where filtering happens. -T (TCP to port 443) often gets through firewalls that block UDP and ICMP.',s:['https://man7.org/linux/man-pages/man8/traceroute.8.html','traceroute manual']},
+{n:'tcpdump',w:'Captures packets from the command line.',h:'Puts a network interface in capture mode and prints or saves every packet that matches a filter. Filters use the BPF language and run in the kernel, so only matching packets are copied. Needs root.',c:['sudo tcpdump -i eth0 -n','sudo tcpdump -i eth0 -n port 80','sudo tcpdump -i eth0 -n "tcp[tcpflags] & tcp-syn != 0"','sudo tcpdump -i eth0 -w capture.pcap'],r:'Flags [S] = SYN, [S.] = SYN-ACK, [.] = ACK, [P.] = data, [F.] = FIN, [R] = reset. -n skips DNS lookups so output is faster and doesn\'t leak queries.',sec:'The first tool on a server during an incident. Save to a .pcap with -w, then open it in Wireshark.',s:['https://www.tcpdump.org/manpages/tcpdump.1.html','tcpdump manual'],s2:['https://www.tcpdump.org/manpages/pcap-filter.7.html','pcap-filter']},
+{n:'Wireshark',w:'Decodes captures into readable layers.',h:'Opens live traffic or .pcap files and dissects every packet into Ethernet, IP, TCP and application fields. Display filters narrow thousands of packets to the few that matter. "Follow TCP Stream" rebuilds a whole conversation.',c:['tcp.flags.syn == 1 && tcp.flags.ack == 0','ip.addr == 10.0.0.5','http.request','tcp.flags.reset == 1'],r:'Display filters (above) are not the same language as tcpdump capture filters. Colors flag problems: black rows usually mean errors or retransmissions.',sec:'The standard for analyzing incidents and malware traffic. The first filter above lists every connection attempt, which exposes port scans at a glance.',s:['https://www.wireshark.org/docs/wsug_html_chunked/','User\'s Guide'],s2:['https://www.wireshark.org/docs/dfref/','filter reference']}
+];
+$('#toolCards').innerHTML=TOOLS.map(t=>`<article class="panel tool"><h3 class="mono">${t.n}</h3><p style="margin:0">${esc(t.w)}</p><dl><dt>How it works</dt><dd>${esc(t.h)}</dd><dt>Commands that matter</dt><dd>${t.c.map(c=>`<pre><code>${esc(c)}</code><button class="cp" type="button">Copy</button></pre>`).join('')}</dd><dt>Reading the output</dt><dd>${esc(t.r)}</dd><dt>Security use</dt><dd>${esc(t.sec)}</dd></dl><div class="src">Source: <a href="${t.s[0]}">${esc(t.s[1])}</a>${t.s2?`, <a href="${t.s2[0]}">${esc(t.s2[1])}</a>`:''}</div></article>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('.cp');if(!b)return;const txt=b.parentElement.querySelector('code').textContent;navigator.clipboard.writeText(txt).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)}).catch(()=>{b.textContent='Select text';setTimeout(()=>b.textContent='Copy',1400)})});
+
+/* ---------- terminal ---------- */
+const T='203.0.113.10';
+const host=a=>({'target.lab':T,[T]:T,'10.0.0.5':'10.0.0.5','192.0.2.99':'192.0.2.99'})[a];
+const pingOut=(a,ip)=>{const ts=[11.8,12.1,11.6,12.4];if(ip==='192.0.2.99')return{o:`PING ${a} (${ip}) 56(84) bytes of data.\n\n--- ${a} ping statistics ---\n4 packets transmitted, 0 received, 100% packet loss, time 3062ms`,x:'No replies. The host may be down, or a firewall may be dropping ICMP. Ping alone cannot tell which, so scanners try TCP probes as well.'};return{o:`PING ${a} (${ip}) 56(84) bytes of data.\n`+ts.map((t,i)=>`64 bytes from ${ip}: icmp_seq=${i+1} ttl=56 time=${t} ms`).join('\n')+`\n\n--- ${a} ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss, time 3004ms\nrtt min/avg/max/mdev = 11.6/11.975/12.4/0.303 ms`,x:'56 bytes of data plus an 8-byte ICMP header is 64; with the 20-byte IP header that is 84. ttl=56 suggests a Linux host (starting TTL 64) about 8 routers away.'}};
+const CMDS={
+help:()=>({o:'Commands in this lab:\n  ip addr                  show this machine\'s addresses\n  ping <host>              e.g. ping target.lab, ping 192.0.2.99\n  traceroute <host>        list the routers on the way\n  ss -tlnp                 listening TCP ports on this machine\n  sudo tcpdump -n -c 6     capture six packets\n  sudo tcpdump -n "tcp[tcpflags] & tcp-syn != 0"   only SYN packets\n  nmap -sS target.lab      simulated SYN scan of the lab target\n  clear                    clear the screen',x:'Use the up arrow to repeat a command. Hosts: target.lab (203.0.113.10), 10.0.0.5, 192.0.2.99.'}),
+'ip addr':()=>({o:'1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536\n    inet 127.0.0.1/8 scope host lo\n2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500\n    link/ether 00:1a:2b:3c:4d:5e brd ff:ff:ff:ff:ff:ff\n    inet 192.0.2.10/24 brd 192.0.2.255 scope global eth0',x:'eth0 has IP 192.0.2.10 in a /24, so its neighbors are 192.0.2.1 to .254. "link/ether" is the MAC address. mtu 1500 is the largest packet Ethernet carries without splitting.'}),
+'ss -tlnp':()=>({o:'State   Recv-Q  Send-Q  Local Address:Port   Peer Address:Port  Process\nLISTEN  0       128     0.0.0.0:22           0.0.0.0:*          users:(("sshd",pid=812,fd=3))\nLISTEN  0       511     127.0.0.1:8080       0.0.0.0:*          users:(("python3",pid=1440,fd=5))\nLISTEN  0       4096    127.0.0.53%lo:53     0.0.0.0:*          users:(("systemd-resolve",pid=601,fd=14))',x:'-t TCP, -l listening, -n numbers, -p process. sshd on 0.0.0.0:22 accepts connections from anywhere. The python3 server on 127.0.0.1:8080 is reachable only from this machine. Checking this list is the first step in hardening a server.'}),
+'sudo tcpdump -n -c 6':()=>({o:'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n14:02:11.301204 IP 192.0.2.10.51514 > 203.0.113.10.80: Flags [S], seq 1000, win 64240, length 0\n14:02:11.313088 IP 203.0.113.10.80 > 192.0.2.10.51514: Flags [S.], seq 5000, ack 1001, win 65160, length 0\n14:02:11.313140 IP 192.0.2.10.51514 > 203.0.113.10.80: Flags [.], ack 5001, win 502, length 0\n14:02:11.313402 IP 192.0.2.10.51514 > 203.0.113.10.80: Flags [P.], seq 1001:1121, ack 5001, length 120: HTTP: GET / HTTP/1.1\n14:02:11.325871 IP 203.0.113.10.80 > 192.0.2.10.51514: Flags [P.], seq 5001:5613, ack 1121, length 612: HTTP: HTTP/1.1 200 OK\n14:02:11.326010 IP 192.0.2.10.51514 > 203.0.113.10.80: Flags [F.], seq 1121, ack 5613, length 0\n6 packets captured',x:'The whole handshake from the section above: [S] SYN, [S.] SYN-ACK, [.] ACK, then [P.] data and [F.] FIN. The ".51514" after the IP is the client\'s temporary port.'}),
+'sudo tcpdump -n "tcp[tcpflags] & tcp-syn != 0"':()=>({o:'listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n14:05:40.100211 IP 10.0.0.23.40001 > 10.0.0.5.21: Flags [S], seq 77001, win 1024, length 0\n14:05:40.100245 IP 10.0.0.23.40001 > 10.0.0.5.22: Flags [S], seq 77001, win 1024, length 0\n14:05:40.100262 IP 10.0.0.23.40001 > 10.0.0.5.80: Flags [S], seq 77001, win 1024, length 0\n14:05:40.100519 IP 10.0.0.5.22 > 10.0.0.23.40001: Flags [S.], seq 9100, ack 77002, win 64240, length 0\n14:05:40.100533 IP 10.0.0.5.80 > 10.0.0.23.40001: Flags [S.], seq 9200, ack 77002, win 64240, length 0\n^C\n5 packets captured',x:'The filter matches any packet with SYN set, including SYN-ACKs. One source hitting many ports within microseconds, same source port, window 1024: that is the fingerprint of an Nmap SYN scan. Ports 22 and 80 answered SYN-ACK, so they are open.'}),
+'nmap -sS target.lab':()=>({o:'Starting Nmap ( https://nmap.org )\nNmap scan report for target.lab (203.0.113.10)\nHost is up (0.012s latency).\nNot shown: 996 closed tcp ports (reset)\nPORT     STATE    SERVICE\n22/tcp   open     ssh\n80/tcp   open     http\n443/tcp  open     https\n3389/tcp filtered ms-wbt-server\n\nNmap done: 1 IP address (1 host up) scanned in 1.84 seconds',x:'-sS is a SYN scan: open = SYN-ACK came back, closed = RST came back, filtered = no answer, so a firewall likely dropped it. Nmap scans the 1,000 most common ports by default. The service names are guesses from the port number, not proof.'})
+};
+const out=$('#out'),tin=$('#tin'),hist=[];let hi=0;
+function line(cls,txt){const d=document.createElement('div');d.className=cls;d.textContent=txt;out.appendChild(d)}
+function run(raw){
+  const c=raw.trim().replace(/\s+/g,' ');if(!c)return;
+  hist.push(c);hi=hist.length;line('cmd',c);
+  if(c==='clear'){out.textContent='';return}
+  let r=CMDS[c];
+  if(!r){const m=c.match(/^(ping(?: -c \d+)?|traceroute) (\S+)$/);if(m){const ip=host(m[2]);if(!ip)r=()=>({e:`${m[1].split(' ')[0]}: ${m[2]}: Name or service not known`});else if(m[1].startsWith('ping'))r=()=>pingOut(m[2],ip);else r=()=>ip==='192.0.2.99'?{o:`traceroute to ${m[2]} (${ip}), 30 hops max, 60 byte packets\n 1  192.0.2.1  0.412 ms  0.388 ms  0.371 ms\n 2  * * *\n 3  * * *`,x:'The first hop answered, then nothing. Either the target is unreachable or something past your gateway drops these probes.'}:{o:`traceroute to ${m[2]} (${ip}), 30 hops max, 60 byte packets\n 1  192.0.2.1  0.412 ms  0.388 ms  0.371 ms\n 2  198.51.100.1  3.902 ms  3.877 ms  4.010 ms\n 3  198.51.100.33  6.114 ms  6.090 ms  6.201 ms\n 4  * * *\n 5  198.51.100.65  9.880 ms  9.812 ms  9.954 ms\n 6  ${ip}  11.903 ms  11.870 ms  12.022 ms`,x:'Hop 1 is your own gateway. Hop 4 did not send Time Exceeded messages, which many routers are configured not to do; the path still continues. The target is 6 hops away and about 12 ms round trip.'}}}
+  if(!r){if(/^tcpdump/.test(c))r=()=>({e:'tcpdump: eth0: You don\'t have permission to capture on that device\n(try sudo; capturing needs root)'});else if(/^nmap/.test(c))r=()=>({e:'This lab simulates: nmap -sS target.lab'});else r=()=>({e:`${c.split(' ')[0]}: command not found in this lab. Type help.`})}
+  const res=r();
+  if(res.e)line('err',res.e);if(res.o)line('',res.o);if(res.x)line('ex',res.x);
+  out.scrollTop=out.scrollHeight;
+}
+$('#tform').addEventListener('submit',e=>{e.preventDefault();run(tin.value);tin.value=''});
+tin.addEventListener('keydown',e=>{if(e.key==='ArrowUp'&&hi>0){hi--;tin.value=hist[hi];e.preventDefault()}else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);tin.value=hist[hi]||'';e.preventDefault()}});
+['help','ip addr','ping target.lab','ping 192.0.2.99','traceroute target.lab','ss -tlnp','sudo tcpdump -n -c 6','sudo tcpdump -n "tcp[tcpflags] & tcp-syn != 0"','nmap -sS target.lab'].forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=()=>{run(c);tin.focus()};$('#chips').appendChild(b)});
+run('help');
+
+/* ---------- capture lab ---------- */
+const A='10.0.0.23',V='10.0.0.5';
+const tcp=(n,t,s,d,sp,dp,fl,seq,ack,len,info,pay)=>({n,t,s,d,p:pay?'HTTP':'TCP',sp,dp,fl,seq,ack,len,info,pay});
+const PK=[
+tcp(1,'0.000000',A,V,40001,21,'SYN',77001,0,0,'40001 → 21 [SYN] Seq=77001 Win=1024'),
+tcp(2,'0.000034',A,V,40001,22,'SYN',77001,0,0,'40001 → 22 [SYN] Seq=77001 Win=1024'),
+tcp(3,'0.000051',A,V,40001,80,'SYN',77001,0,0,'40001 → 80 [SYN] Seq=77001 Win=1024'),
+tcp(4,'0.000067',A,V,40001,443,'SYN',77001,0,0,'40001 → 443 [SYN] Seq=77001 Win=1024'),
+tcp(5,'0.000080',A,V,40001,3389,'SYN',77001,0,0,'40001 → 3389 [SYN] Seq=77001 Win=1024'),
+tcp(6,'0.000302',V,A,21,40001,'RST, ACK',0,77002,0,'21 → 40001 [RST, ACK] Seq=0 Ack=77002'),
+tcp(7,'0.000315',V,A,22,40001,'SYN, ACK',9100,77002,0,'22 → 40001 [SYN, ACK] Seq=9100 Ack=77002'),
+tcp(8,'0.000329',V,A,80,40001,'SYN, ACK',9200,77002,0,'80 → 40001 [SYN, ACK] Seq=9200 Ack=77002'),
+tcp(9,'0.000341',V,A,443,40001,'RST, ACK',0,77002,0,'443 → 40001 [RST, ACK] Seq=0 Ack=77002'),
+tcp(10,'0.000355',V,A,3389,40001,'RST, ACK',0,77002,0,'3389 → 40001 [RST, ACK] Seq=0 Ack=77002'),
+tcp(11,'0.000371',A,V,40001,22,'RST',77002,0,0,'40001 → 22 [RST] Seq=77002'),
+tcp(12,'0.000380',A,V,40001,80,'RST',77002,0,0,'40001 → 80 [RST] Seq=77002'),
+tcp(13,'4.112040',A,V,51822,80,'SYN',3000,0,0,'51822 → 80 [SYN] Seq=3000 Win=64240'),
+tcp(14,'4.112301',V,A,80,51822,'SYN, ACK',8000,3001,0,'80 → 51822 [SYN, ACK] Seq=8000 Ack=3001'),
+tcp(15,'4.112330',A,V,51822,80,'ACK',3001,8001,0,'51822 → 80 [ACK] Seq=3001 Ack=8001'),
+tcp(16,'4.112452',A,V,51822,80,'PSH, ACK',3001,8001,74,'GET /backup/notes.txt HTTP/1.1','GET /backup/notes.txt HTTP/1.1\r\nHost: 10.0.0.5\r\nUser-Agent: curl/8.5.0\r\n\r\n'),
+tcp(17,'4.113010',V,A,80,51822,'PSH, ACK',8001,3075,106,'HTTP/1.1 200 OK (text/plain)','HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 41\r\n\r\nadmin reminder: FLAG{syn-ack-means-open}\n'),
+tcp(18,'4.113220',A,V,51822,80,'FIN, ACK',3075,8107,0,'51822 → 80 [FIN, ACK] Seq=3075 Ack=8107')
+];
+$('#pkBody').innerHTML=PK.map((p,i)=>`<tr data-i="${i}" tabindex="0"><td>${p.n}</td><td>${p.t}</td><td>${p.s}</td><td>${p.d}</td><td>${p.p}</td><td>${esc(p.info)}</td></tr>`).join('');
+function showPk(i){const p=PK[i];document.querySelectorAll('.pk tr.sel').forEach(r=>r.classList.remove('sel'));document.querySelector(`.pk tr[data-i="${i}"]`).classList.add('sel');
+  const macA='08:00:27:aa:11:23',macV='08:00:27:bb:22:05',fromA=p.s===A;
+  let d=`Frame ${p.n}: ${54+p.len} bytes on wire\nEthernet II\n  Src: ${fromA?macA:macV}  Dst: ${fromA?macV:macA}\n  Type: IPv4 (0x0800)\nInternet Protocol Version 4\n  Src: ${p.s}  Dst: ${p.d}\n  TTL: ${fromA?64:64}  Protocol: TCP (6)\nTransmission Control Protocol\n  Src Port: ${p.sp}  Dst Port: ${p.dp}\n  Flags: ${p.fl}\n  Seq: ${p.seq}${p.ack?'  Ack: '+p.ack:''}\n  Payload length: ${p.len}`;
+  if(p.pay)d+=`\nHypertext Transfer Protocol\n  ${p.pay.replace(/\r\n/g,'\n  ').trim()}`;
+  $('#pkDetail').textContent=d}
+$('#pkBody').addEventListener('click',e=>{const r=e.target.closest('tr');if(r)showPk(+r.dataset.i)});
+$('#pkBody').addEventListener('keydown',e=>{const r=e.target.closest('tr');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showPk(+r.dataset.i)}});
+const CK={1:v=>v.trim()===A?[1,'Correct. 10.0.0.23 sent SYNs to five ports within 80 microseconds, from one source port, with a tiny 1024-byte window: classic Nmap SYN scan behavior.']:[0,'Look at packets 1 to 5. Who sends SYN to many ports at once?'],
+2:v=>{const ps=v.split(/[ ,]+/).filter(Boolean).map(Number).sort((a,b)=>a-b).join(',');return ps==='22,80'?[1,'Correct. Ports 22 and 80 answered SYN-ACK (packets 7 and 8). 21, 443 and 3389 sent RST, meaning closed. The scanner then sent its own RST (11, 12) instead of finishing the handshake, which is what makes it a "half-open" scan.']:[0,'Find the replies from 10.0.0.5. Which ports sent SYN, ACK rather than RST, ACK?']},
+3:v=>v.trim()==='FLAG{syn-ack-means-open}'?[1,'Correct. After scanning, the attacker connected to the open web port and downloaded /backup/notes.txt (packets 13 to 18). In Wireshark you would find it fast with the filter http or Follow TCP Stream. Lesson: never leave backups in a web root.']:[0,'The flag is in an HTTP response. Click packet 17.']};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q,[ok,m]=CK[q]($('#a'+q).value),f=$('#f'+q);f.textContent=m;f.className='fb '+(ok?'ok':'no')});
+
+/* ---------- subnet drill ---------- */
+const ip2n=s=>{const p=s.trim().split('.');if(p.length!==4||p.some(x=>!/^\d{1,3}$/.test(x)||+x>255))return null;return p.reduce((a,x)=>a*256+(+x),0)};
+const n2ip=n=>[24,16,8,0].map(b=>Math.floor(n/2**b)%256).join('.');
+let sb;
+function newSb(){const pref=16+Math.floor(Math.random()*15);const bases=[[10,Math.random()*256|0],[172,16+(Math.random()*16|0)],[192,168]];const b=bases[Math.random()*3|0];const ip=n2ip(((b[0]*256+b[1])*256+(Math.random()*256|0))*256+(Math.random()*256|0));const size=2**(32-pref);const net=Math.floor(ip2n(ip)/size)*size;sb={ip,pref,net,bc:net+size-1,hosts:size-2};$('#sbQ').textContent=ip+'/'+pref;['#sn','#sbc','#sh'].forEach(s=>$(s).value='');$('#sbFb').textContent=''}
+$('#sbNew').onclick=newSb;
+$('#sbCheck').onclick=()=>{const r=[ip2n($('#sn').value)===sb.net,ip2n($('#sbc').value)===sb.bc,+$('#sh').value.replace(/,/g,'')===sb.hosts];const f=$('#sbFb');f.className='fb '+(r.every(Boolean)?'ok':'no');f.textContent=r.every(Boolean)?'All three correct. Try another block.':['Network','Broadcast','Usable hosts'].filter((x,i)=>!r[i]).join(', ')+' not right yet. Try again or show the working.'};
+$('#sbShow').onclick=()=>{const hb=32-sb.pref,size=2**hb;const f=$('#sbFb');f.className='fb';f.textContent=`/${sb.pref} leaves ${hb} host bits, so the block holds 2^${hb} = ${size.toLocaleString()} addresses.\nRound ${sb.ip} down to a multiple of that block size: network ${n2ip(sb.net)}.\nAdd ${size.toLocaleString()} − 1: broadcast ${n2ip(sb.bc)}.\nUsable hosts = ${size.toLocaleString()} − 2 = ${sb.hosts.toLocaleString()}.`};
+newSb();
+
+/* ---------- quiz ---------- */
+const QZ=[
+{q:'A port scan gets a SYN-ACK back from port 443. What does that mean?',o:['The port is closed','The port is open and a service is listening','A firewall dropped the probe','The host is down'],a:1,e:'SYN-ACK is the second step of the handshake: something is listening. Closed ports answer RST; filtered ports usually stay silent.',s:'https://nmap.org/book/synscan.html'},
+{q:'Which header field lets traceroute discover each router on a path?',o:['TCP sequence number','IP TTL','Ethernet type','UDP checksum'],a:1,e:'Each router lowers TTL by one and sends ICMP Time Exceeded when it reaches zero. Traceroute raises TTL one step at a time.',s:'https://www.rfc-editor.org/rfc/rfc792'},
+{q:'Which address can never appear as a source on the public internet?',o:['8.8.8.8','172.20.4.9','203.0.113.10','1.1.1.1'],a:1,e:'172.16.0.0/12 (172.16.0.0 to 172.31.255.255) is private. (203.0.113.0/24 is reserved for documentation, which is why these labs use it.)',s:'https://www.rfc-editor.org/rfc/rfc1918'},
+{q:'In tcpdump output, what does Flags [R] mean?',o:['Retransmission','Reset: the connection was refused or torn down','Received','Routed'],a:1,e:'R is RST. S is SYN, F is FIN, P is PSH, and a dot means ACK.',s:'https://www.tcpdump.org/manpages/tcpdump.1.html'},
+{q:'How many usable host addresses are in a /26?',o:['30','62','64','126'],a:1,e:'32 − 26 = 6 host bits, so 2^6 = 64 addresses, minus network and broadcast = 62.',s:'https://www.rfc-editor.org/rfc/rfc4632'},
+{q:'Why do DNS queries usually use UDP?',o:['UDP is encrypted','A query fits in one packet, and skipping the handshake makes it faster','TCP is blocked on the internet','UDP has larger packets'],a:1,e:'A lookup is one question and one answer, so a three-packet handshake would more than double the cost. DNS falls back to TCP for large responses.',s:'https://www.rfc-editor.org/rfc/rfc768'}
+];
+let got={};
+function quiz(){$('#qList').innerHTML=QZ.map((q,i)=>`<li><b>${esc(q.q)}</b><div class="opts">${q.o.map((o,j)=>`<button type="button" data-qi="${i}" data-oj="${j}">${esc(o)}</button>`).join('')}</div><div class="fb" id="qe${i}"></div></li>`).join('');got={};$('#qScore').textContent='0 of 6'}
+$('#qList').addEventListener('click',e=>{const b=e.target.closest('[data-qi]');if(!b)return;const i=+b.dataset.qi,j=+b.dataset.oj;if(i in got)return;const q=QZ[i];got[i]=j===q.a;b.parentElement.querySelectorAll('button').forEach((x,k)=>{if(k===q.a)x.classList.add('right');else if(k===j)x.classList.add('wrong');x.disabled=k!==q.a&&k!==j});const f=$('#qe'+i);f.innerHTML=`<span class="${got[i]?'ok':'no'}">${got[i]?'Right.':'Not quite.'}</span> ${esc(q.e)} <a href="${q.s}">Source</a>`;$('#qScore').textContent=Object.values(got).filter(Boolean).length+' of 6'});
+$('#qReset').onclick=quiz;quiz();
+
+
+/* ---------- live feeds, fetched on every open ---------- */
+const getJ=async(u)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}};
+const fmtD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''};
+const okId=s=>/^CVE-\d{4}-\d{4,}$/.test(s);
+const nvdLink=id=>okId(id)?`<a href="https://nvd.nist.gov/vuln/detail/${id}">${id}</a>`:`<b>${esc(id)}</b>`;
+const setSt=(id,txt,bad)=>{const e=$(id);e.textContent=txt;e.classList.toggle('bad',!!bad)};
+const now=new Date();$('#liveStamp').textContent='Checked '+now.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})+'.';
+getJ('https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json').then(j=>{
+  const v=[...(j.vulnerabilities||[])].sort((a,b)=>String(b.dateAdded).localeCompare(String(a.dateAdded))).slice(0,6);
+  setSt('#kevSt',`Catalog ${j.catalogVersion||''}: ${Number(j.count||0).toLocaleString()} vulnerabilities attackers are known to use. Newest additions:`);
+  $('#kev').innerHTML=v.map(x=>`<div class="item">${nvdLink(x.cveID)}${x.knownRansomwareCampaignUse==='Known'?'<span class="tag">used by ransomware</span>':''}<div class="meta">${esc(x.vendorProject)} ${esc(x.product)}, added ${esc(fmtD(x.dateAdded))}</div><p>${esc(x.vulnerabilityName)}</p></div>`).join('');
+}).catch(e=>setSt('#kevSt','Could not reach the CISA feed right now ('+e.message+'). Open the source link below.',1));
+{const end=new Date(),start=new Date(end-7*864e5),iso=d=>d.toISOString().replace('Z','');
+getJ(`https://services.nvd.nist.gov/rest/json/cves/2.0?pubStartDate=${iso(start)}&pubEndDate=${iso(end)}&cvssV3Severity=CRITICAL&resultsPerPage=6`).then(j=>{
+  const v=j.vulnerabilities||[];
+  setSt('#nvdSt',`${Number(j.totalResults||0).toLocaleString()} new CVEs rated critical (CVSS 9.0 or higher) were published in the last 7 days.`);
+  $('#nvd').innerHTML=v.map(({cve:c})=>{const d=(c.descriptions||[]).find(x=>x.lang==='en')?.value||'';const m=c.metrics||{};const sc=(m.cvssMetricV31||m.cvssMetricV30||[])[0]?.cvssData?.baseScore;return `<div class="item">${nvdLink(c.id)}${sc?`<span class="tag">CVSS ${esc(sc)}</span>`:''}<div class="meta">Published ${esc(fmtD(c.published))}</div><p>${esc(d.length>170?d.slice(0,167)+'…':d)}</p></div>`}).join('')||'<p>No critical CVEs published this week.</p>';
+}).catch(e=>setSt('#nvdSt','Could not reach the NVD right now ('+e.message+'). It limits how often it can be asked; try reloading in a minute.',1));}
+getJ('https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/index.json').then(j=>{
+  const cs=j.collections||[];const ent=cs.find(c=>/Enterprise/.test(c.name))||cs[0];const lv=ent?.versions?.[0]||{};
+  setSt('#attSt','Current release of the framework:');
+  $('#att').innerHTML=`<div class="item"><div class="big">v${esc(lv.version||'?')}</div><div class="meta">Enterprise ATT&amp;CK, last updated ${esc(fmtD(lv.modified))}</div></div>`+cs.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="meta">v${esc(c.versions?.[0]?.version||'?')}, updated ${esc(fmtD(c.versions?.[0]?.modified))}</div></div>`).join('')+`<p style="font-size:15px;margin-top:8px">When this number changes, new techniques have been added. See what changed in the <a href="https://attack.mitre.org/resources/updates/">release notes</a>.</p>`;
+}).catch(e=>setSt('#attSt','Could not reach MITRE ATT&CK right now ('+e.message+').',1));
+
+/* ---------- course map ---------- */
+const MAP=[['Level 1: Foundations',['Networking','DNS, HTTP and the web','Linux command line','Windows internals','Security principles and risk','Scripting for security']],['Level 2: Core security',['Cryptography and TLS','Identity, MFA and OAuth','Web application security','Vulnerabilities and CVEs','Network defense','Social engineering']],['Level 3: Offense and defense',['Reconnaissance and scanning','Exploitation basics','Privilege escalation','Logging, SIEM and detection','Incident response','Wireless security']],['Level 4: Advanced',['Malware analysis','Reverse engineering','Cloud security','Active Directory','Threat intel and hunting','AI and security']]];
+let k=0;$('#map').innerHTML=MAP.map(([h,ms])=>`<div class="panel"><h3>${h}</h3><ol start="${k+1}">${ms.map(m=>`<li class="${k++===0?'on':''}">${m}</li>`).join('')}</ol></div>`).join('');
+}
+</script>
+</body>
+</html>
