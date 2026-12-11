@@ -20,19 +20,19 @@ const CAT=[
 [2,'Network defense','Firewalls, VPNs and segmentation'],
 [2,'Social engineering','Phishing, pretexting and reading email headers'],
 [3,'Reconnaissance and scanning','Nmap in depth, OSINT and attack surface'],
-[3,'Exploitation basics','From a CVE to a shell, with Metasploit concepts'],
-[3,'Privilege escalation','Linux and Windows paths to root and admin'],
+[3,'Exploitation: how it works and how to stop it','Weakness classes, memory safety, hardening and safe downloads'],
+[3,'Privilege escalation defense','Least privilege on Linux and Windows, and auditing for escalation risks'],
 [3,'Logging, SIEM and detection','Hunting in logs and writing Sigma rules'],
 [3,'Incident response','NIST SP 800-61 Rev. 3 in a live scenario'],
 [3,'Wireless security','Wi-Fi handshakes, WPA2 and WPA3, Bluetooth'],
 [4,'Malware analysis','Static and dynamic triage, YARA rules'],
-[4,'Reverse engineering','Assembly, Ghidra and buffer overflows'],
+[4,'Reverse engineering','Assembly basics, Ghidra and reading compiled code'],
 [4,'Cloud security','IAM, storage exposure and cloud audit tools'],
-[4,'Active Directory','Kerberos attacks, BloodHound paths and defenses'],
+[4,'Active Directory','How AD works, common weaknesses, tiering and detection'],
 [4,'Threat intel and hunting','Mapping campaigns to ATT&CK and hunting them'],
 [4,'AI and security','Prompt injection, model abuse and AI for defenders']
 ];
-const BUILT=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13]);
+const BUILT=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14]);
 const pad=n=>String(n).padStart(2,'0');
 const CFM={V:(document.currentScript&&new URL(document.currentScript.src).searchParams.get('v'))||'',$,$$,esc,h,wait,LEVELS,CAT,BUILT,mods:{},_wait:{},tests:[],blocks:{},
   register(m){this.mods[m.id]=m;(this._wait[m.id]||[]).splice(0).forEach(f=>f(m))}};
@@ -133,7 +133,7 @@ B.capture=(b,el)=>{
 
 /* sorting exercise: pick the right category for each item */
 B.sort=(b,el)=>{
-  const wrap=h(`<div class="panel">${b.title?`<h3>${esc(b.title)}</h3>`:''}${b.intro?`<p>${b.intro}</p>`:''}<div class="tablebox"><table class="stack"><thead><tr><th>${esc(b.itemLabel||'Item')}</th><th>${esc(b.pickLabel||'Your answer')}</th></tr></thead><tbody>${b.items.map((it,i)=>`<tr><td>${esc(it[0])}<div class="fb mini" data-e="${i}"></div></td><td><select data-i="${i}" aria-label="Answer for item ${i+1}"><option value="">Choose…</option>${b.options.map((o,j)=>`<option value="${j}">${esc(o)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div><div class="btns"><button type="button" class="go ck">Check answers</button><button type="button" class="rs">Clear</button></div><div class="fb sc"></div></div>`);
+  const wrap=h(`<div class="panel">${b.title?`<h3>${esc(b.title)}</h3>`:''}${b.intro?`<p>${b.intro}</p>`:''}<div class="tablebox"><table class="stack"><thead><tr><th>${esc(b.itemLabel||'Item')}</th><th>${esc(b.pickLabel||'Your answer')}</th></tr></thead><tbody>${b.items.map((it,i)=>`<tr><td>${b.code?`<div style="min-width:0">${it[3]?`<span class="mini">${esc(it[3])}</span>`:''}<code style="display:block;white-space:pre-wrap;overflow-wrap:anywhere">${esc(it[0])}</code><div class="fb mini" data-e="${i}"></div></div>`:`${esc(it[0])}<div class="fb mini" data-e="${i}"></div>`}</td><td><select data-i="${i}" aria-label="Answer for item ${i+1}"><option value="">Choose…</option>${b.options.map((o,j)=>`<option value="${j}">${esc(o)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div><div class="btns"><button type="button" class="go ck">Check answers</button><button type="button" class="rs">Clear</button></div><div class="fb sc"></div></div>`);
   const sels=$$('select',wrap);
   const check=()=>{let n=0;sels.forEach((s,i)=>{const it=b.items[i],ok=+s.value===it[1]&&s.value!=='';if(ok)n++;const e=$(`[data-e="${i}"]`,wrap);e.className='fb mini '+(ok?'ok':'no');e.textContent=s.value===''?'Pick an answer.':(ok?'Right. ':'Not quite: '+b.options[it[1]]+'. ')+(s.value===''?'':it[2])});const sc=$('.sc',wrap);sc.className='fb sc '+(n===sels.length?'ok':'');sc.textContent=`${n} of ${sels.length} correct.`;return n};
   $('.ck',wrap).onclick=check;$('.rs',wrap).onclick=()=>{sels.forEach(s=>s.value='');$$('[data-e]',wrap).forEach(e=>e.textContent='');$('.sc',wrap).textContent=''};
