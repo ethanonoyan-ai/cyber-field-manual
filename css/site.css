@@ -165,3 +165,4 @@ button.sf:hover{border-color:var(--muted)}
 button.sf.btnlike{display:inline-block;padding:8px 14px;margin:0;background:var(--ink);color:var(--bg);font-weight:600}
 button.sf.hit{background:color-mix(in srgb,var(--red) 16%,transparent);border:1px solid var(--red);color:inherit}
 button.sf.meh{border:1px solid var(--line)}
+.term,.chips button,.mono,pre,code,textarea,.toggle{font-variant-ligatures:none}
